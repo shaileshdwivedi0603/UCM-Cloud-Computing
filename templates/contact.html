@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set meta_description = "Get in touch with " ~ person.name ~ " about SRE leadership, reliability engineering, payments or applied AI." %}
+{% block content %}
+<section class="page-hero container">
+  <p class="kicker">Contact</p>
+  <h1>Let's talk</h1>
+  <p class="lede">{{ person.get("open_to", "") }} I usually reply within a couple of days.</p>
+</section>
+
+<section class="section container contact-grid">
+  {# The form posts JSON to the contact Lambda (see lambda/contact). Until that
+     is deployed (site.contact_endpoint is empty) the form is replaced with a
+     LinkedIn link, so the page never shows a form that can't send. #}
+  {% if site.contact_endpoint %}
+  <form class="card contact-form" data-contact-form data-endpoint="{{ site.contact_endpoint }}" novalidate>
+    <div class="field">
+      <label for="cf-name">Your name</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100">
+    </div>
+    <div class="field">
+      <label for="cf-email">Email</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+    </div>
+    <div class="field">
+      <label for="cf-message">Message</label>
+      <textarea id="cf-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+    </div>
+    {# Honeypot: hidden from people, but bots fill it in, and the Lambda drops those messages #}
+    <div class="hp" aria-hidden="true">
+      <label for="cf-website">Website</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" type="submit">{{ icon("send") }} Send message</button>
+    <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+  </form>
+  {% else %}
+  <div class="card contact-form">
+    <h2>Message me on LinkedIn</h2>
+    <p class="muted">The contact form switches on automatically once the site is deployed to AWS. Until then, LinkedIn is the quickest way to reach me.</p>
+    <a class="btn btn-primary" href="{{ person.links.linkedin }}" target="_blank" rel="noopener">{{ icon("linkedin") }} Message on LinkedIn</a>
+  </div>
+  {% endif %}
+
+  <aside class="contact-side">
+    <div class="card">
+      <h2>Other ways to reach me</h2>
+      <ul class="contact-links">
+        {% if person.get("show_email") and person.get("email") %}<li><a href="mailto:{{ person.email }}">{{ icon("mail") }} {{ person.email }}</a></li>{% endif %}
+        {% if person.links.get("linkedin") %}<li><a href="{{ person.links.linkedin }}" target="_blank" rel="noopener">{{ icon("linkedin") }} LinkedIn</a></li>{% endif %}
+        {% if person.links.get("github") %}<li><a href="{{ person.links.github }}" target="_blank" rel="noopener">{{ icon("github") }} GitHub</a></li>{% endif %}
+        <li class="muted">{{ icon("pin") }} {{ person.location }}</li>
+      </ul>
+    </div>
+  </aside>
+</section>
+{% endblock %}

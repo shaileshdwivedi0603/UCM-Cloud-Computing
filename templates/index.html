@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+
+{# ---------------------------------------------------------------- Hero #}
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-copy reveal">
+    <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> {{ career.current_role }} &middot; {{ career.current_company }}</p>
+    <h1 id="hero-title">{{ person.name }}</h1>
+    <p class="lede">{{ person.tagline }}</p>
+    <ul class="tag-list" aria-label="Focus areas">
+      {% for tag in person.headline_tags %}<li class="tag">{{ tag }}</li>{% endfor %}
+    </ul>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/projects/">View my projects {{ icon("arrow") }}</a>
+      <a class="btn btn-ghost" href="/resume/">{{ icon("download") }} Resume</a>
+      <a class="btn btn-ghost" href="/contact/">{{ icon("mail") }} Get in touch</a>
+    </div>
+    <p class="hero-location muted">{{ icon("pin") }} {{ person.location }}</p>
+  </div>
+
+  {# An SRE-flavoured "terminal" summary of the career #}
+  <div class="terminal reveal" role="img" aria-label="Career summary: {{ career.uptime }} in technology since {{ career.since }}, currently {{ career.current_role }} at {{ career.current_company }}">
+    <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span><p>~/career</p></div>
+    <pre class="terminal-body" aria-hidden="true"><span class="t-prompt">$</span> whoami
+<span class="t-out">{{ person.name | lower | replace(" ", ".") }} - {{ person.headline | lower }}</span>
+<span class="t-prompt">$</span> uptime
+<span class="t-out">up {{ career.uptime }} (since {{ career.since }})</span>
+<span class="t-prompt">$</span> cat stack.txt
+<span class="t-out">sre | ibm-i/as400 | six-sigma | python | tensorflow</span>
+<span class="t-prompt">$</span> systemctl status career
+<span class="t-ok">&#9679; active (running)</span><span class="t-out"> - {{ career.current_company | lower }}</span>
+<span class="t-prompt">$</span> <span class="t-cursor"></span></pre>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- Stats #}
+<section class="container stats" aria-label="At a glance">
+  {% for stat in stats %}
+  <div class="stat reveal">
+    <p class="stat-value"><span data-count-to="{{ stat.value }}">{{ stat.value }}</span>{{ stat.get("suffix", "") }}</p>
+    <p class="stat-label">{{ stat.label }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+{# ---------------------------------------------------------------- About #}
+<section class="section container" id="about" aria-labelledby="about-title">
+  <div class="section-head reveal">
+    <p class="kicker">01 / About</p>
+    <h2 id="about-title">Reliability engineer, process improver, lifelong learner</h2>
+  </div>
+  <div class="about-grid">
+    <div class="prose reveal">
+      {% for para in person.about %}<p>{{ para }}</p>{% endfor %}
+      {% if person.get("open_to") %}<p class="callout">{{ icon("spark") }} {{ person.open_to }}</p>{% endif %}
+    </div>
+    <aside class="card domains reveal" aria-labelledby="domains-title">
+      <h3 id="domains-title">Industries I've worked in</h3>
+      <ul>
+        {% for d in domains %}
+        <li><strong>{{ d.name }}</strong><span class="muted">{{ d.detail }}</span></li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- Capabilities #}
+<section class="section container" id="capabilities" aria-labelledby="cap-title">
+  <div class="section-head reveal">
+    <p class="kicker">02 / Capabilities</p>
+    <h2 id="cap-title">What I bring</h2>
+  </div>
+  <div class="cap-grid">
+    {% for cap in capabilities %}
+    <article class="card cap reveal">
+      <div class="cap-icon">{{ icon(cap.icon) }}</div>
+      <h3>{{ cap.title }}</h3>
+      <p class="muted">{{ cap.summary }}</p>
+      <ul class="check-list">
+        {% for item in cap["items"] %}<li>{{ icon("check") }}{{ item }}</li>{% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- Experience #}
+<section class="section container" id="experience" aria-labelledby="exp-title">
+  <div class="section-head reveal">
+    <p class="kicker">03 / Experience</p>
+    <h2 id="exp-title">{{ career.uptime }} of building and running critical systems</h2>
+  </div>
+  <ol class="timeline">
+    {% for company in experience %}
+    <li class="timeline-company reveal">
+      <div class="company-head">
+        <span class="company-logo" aria-hidden="true">{{ company.get("logo_text", company.company[:2]) }}</span>
+        <div>
+          <h3>{{ company.company }}{% if company.current %} <span class="badge">Current</span>{% endif %}</h3>
+          <p class="muted">{{ company.span_label }} &middot; {{ company.duration }}</p>
+        </div>
+      </div>
+      <ol class="roles">
+        {% for role in company.roles %}
+        <li class="role{% if role.current %} role-current{% endif %}">
+          <div class="role-head">
+            <h4>{{ role.title }}</h4>
+            <p class="role-dates">{{ role.start_label }} - {{ role.end_label }} <span class="muted">&middot; {{ role.duration }}</span></p>
+          </div>
+          <p class="role-meta muted">
+            {% if role.get("location") %}{{ icon("pin") }} {{ role.location }}{% endif %}
+            {% if role.get("client") %}<span class="client">{{ icon("briefcase") }} Client: {{ role.client }}</span>{% endif %}
+          </p>
+          {% if role.get("summary") %}<p class="role-summary">{{ role.summary }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# ---------------------------------------------------------------- Featured projects #}
+<section class="section container" id="projects" aria-labelledby="proj-title">
+  <div class="section-head reveal">
+    <p class="kicker">04 / Featured work</p>
+    <h2 id="proj-title">Applied AI projects</h2>
+    <p class="muted">From my MS in Data Science &amp; AI, each with documented code, experiments and results.</p>
+  </div>
+  <div class="project-grid">
+    {% for p in featured_projects %}{% include "_project_card.html" %}{% endfor %}
+  </div>
+  <p class="section-more reveal"><a class="link-arrow" href="/projects/">All projects {{ icon("arrow") }}</a></p>
+</section>
+
+{# ---------------------------------------------------------------- Education + credentials teaser #}
+<section class="section container" id="education" aria-labelledby="edu-title">
+  <div class="section-head reveal">
+    <p class="kicker">05 / Education &amp; credentials</p>
+    <h2 id="edu-title">Always learning</h2>
+  </div>
+  <div class="edu-grid">
+    {% for edu in education %}
+    <article class="card edu reveal">
+      <div class="cap-icon">{{ icon("cap") }}</div>
+      <p class="muted small">{{ edu.years_label }}</p>
+      <h3>{{ edu.degree }}</h3>
+      <p>{{ edu.school }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="cert-strip reveal">
+    {% for cert in certifications if cert.get("highlight") %}
+    <span class="cert-pill">{{ icon("badge") }} {{ cert.name }}</span>
+    {% endfor %}
+    <a class="link-arrow" href="/credentials/">All {{ certifications | length }} certifications &amp; awards {{ icon("arrow") }}</a>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- CTA #}
+<section class="section container">
+  <div class="cta-card reveal">
+    <h2>Let's talk reliability, payments or applied AI</h2>
+    <p class="muted">{{ person.get("open_to", "") }}</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/contact/">{{ icon("send") }} Send a message</a>
+      {% if person.links.get("linkedin") %}<a class="btn btn-ghost" href="{{ person.links.linkedin }}" target="_blank" rel="noopener">{{ icon("linkedin") }} Connect on LinkedIn</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

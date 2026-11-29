@@ -1,0 +1,286 @@
+# =============================================================================
+# Shailesh Dwivedi - website content
+#
+# This file holds ALL of the website's content. Edit it, run
+#     python -m portfolio build
+# and every page updates. Dates use "YYYY-MM" (or "YYYY"); use "present"
+# for current roles. Any text containing "TODO" is listed as a warning when
+# building, and `build --strict` refuses to build until it's resolved.
+#
+# Source: LinkedIn profile export (Profile.pdf) + public LinkedIn profile.
+# =============================================================================
+
+site:
+  # Your own domain, once you've registered it (e.g. https://shaileshdwivedi.dev).
+  # Used for canonical URLs, the sitemap and social-media previews.
+  url: "https://www.example.com"   # TODO: replace with your domain before deploying
+  title: "Shailesh Dwivedi"
+  description: >-
+    Lead Site Reliability Engineer at Mastercard with 19+ years across payments,
+    insurance and healthcare platforms. Six Sigma Black Belt, IBM i (AS400)
+    architect, and MS candidate in Data Science & AI.
+  locale: "en_US"
+  # Set automatically by the deploy script (the contact-form Lambda URL).
+  # While empty, the contact form falls back to LinkedIn.
+  contact_endpoint: ""
+
+person:
+  name: "Shailesh Dwivedi"
+  initials: "SD"
+  headline: "Lead Site Reliability Engineer"
+  # Short version of the LinkedIn headline, shown under the name
+  tagline: >-
+    Keeping mission-critical payment platforms reliable at Mastercard -
+    and applying data science & AI to make them smarter.
+  # The full LinkedIn headline, shown as tags in the hero
+  headline_tags:
+    - "Site Reliability Engineering"
+    - "Production Support"
+    - "Six Sigma Black Belt"
+    - "IBM i (AS400) Architect"
+    - "Payments & FinTech"
+    - "Insurance"
+    - "RxClaim"
+    - "Data Science & AI"
+    - "Yoga Practitioner"
+  location: "O'Fallon, Missouri, USA"
+  # DRAFT written from the facts in your profile - please review and adjust in your own voice.
+  about:
+    - >-
+      I'm a Site Reliability Engineering leader with more than 19 years in enterprise
+      technology. Since 2018 I've been part of Mastercard's reliability organisation -
+      first as Technical Lead through Tech Mahindra, then at Mastercard as Senior
+      Engineer, Lead Engineer, Manager and now Lead Site Reliability Engineer - keeping
+      production payment systems stable, observable and fast to recover.
+    - >-
+      My foundation is deep IBM i (AS400) engineering. At Tata Consultancy Services and
+      Tech Mahindra I grew from developer to module lead, project lead and technical
+      lead on platforms for GE Railcar Services, CVS Health (RxClaim), Walgreens and
+      Church Mutual Insurance - across railcar leasing, pharmacy benefits, insurance and,
+      today, global payments.
+    - >-
+      I pair that experience with a process mindset - I'm a Lean Six Sigma Black Belt and
+      have served as a Quality Manager - and with a continuous drive to learn. I'm
+      currently completing a Master of Science in Data Science & Artificial Intelligence
+      at the University of Central Missouri, building deep-learning projects from CNNs to
+      Transformers. Outside work I'm a certified yoga teacher (200-hour training).
+  # Left empty on purpose: this repository is public, and spam bots scrape emails from
+  # GitHub. Contact-form messages reach you via the ContactToEmail AWS parameter instead.
+  # To show an email on the site, fill this in and set show_email to true.
+  email: ""
+  show_email: false
+  links:
+    linkedin: "https://www.linkedin.com/in/shailesh-dwivedi-22a24618"
+    github: "https://github.com/shaileshdwivedi0603"
+  open_to: "Conversations about SRE leadership, reliability engineering and applied AI."
+
+# Headline numbers. "auto" values are calculated from the data below.
+stats:
+  - { value: auto_years, suffix: "+", label: "Years in technology" }
+  - { value: 8, suffix: "+", label: "Years on Mastercard platforms" }
+  - { value: auto_roles, label: "Roles held, trainee to lead" }
+  - { value: auto_certifications, label: "Certifications" }
+
+# DRAFT - grouped from your roles, certifications and projects. Review the items and
+# add the specific tools you use day to day (monitoring, automation, cloud, etc.).
+capabilities:
+  - title: "Site Reliability Engineering"
+    icon: "pulse"
+    summary: "Keeping production payment systems at Mastercard stable and quick to recover."
+    items: ["Production support", "Site reliability engineering", "Leading SRE teams (Manager -> Lead)", "Linux (CompTIA Linux+)", "Payments platforms"]
+  - title: "IBM i (AS400) Architecture"
+    icon: "server"
+    summary: "Nearly two decades building, enhancing and supporting IBM i systems for enterprise clients."
+    items: ["IBM i / iSeries (AS400) architecture", "RPG IV (Brainbench certified)", "iSeries enhancement & support", "Core Java, HTML5, CSS3, JavaScript, jQuery", "Pharmacy claims (RxClaim)"]
+  - title: "Process Excellence & Leadership"
+    icon: "target"
+    summary: "Using data and structured methods to improve quality - and leading the teams who do it."
+    items: ["Lean Six Sigma Black Belt", "Quality management (VQAF)", "PMP-trained project leadership", "Software estimation", "Stakeholder & client management"]
+  - title: "Data Science & AI"
+    icon: "spark"
+    summary: "MS in Data Science & AI - applying deep learning to real problems, end to end."
+    items: ["Python, TensorFlow & Keras", "CNNs, RNNs, LSTMs & Transformers", "Transfer learning", "Model evaluation & experiment design", "NLP"]
+
+domains:
+  - { name: "Payments & FinTech", detail: "Mastercard" }
+  - { name: "Insurance", detail: "Church Mutual Insurance" }
+  - { name: "Healthcare & PBM", detail: "CVS Health (RxClaim), Walgreens" }
+  - { name: "Railcar Leasing", detail: "GE Railcar Services" }
+
+experience:
+  - company: "Mastercard"
+    logo_text: "MC"
+    roles:
+      - title: "Lead Site Reliability Engineer"
+        start: "2026-06"
+        end: "present"
+        location: "O'Fallon, Missouri, USA"
+        summary: "Production Support and Site Reliability Engineering."
+      - title: "Manager, Site Reliability Engineering"
+        start: "2024-11"
+        end: "2026-06"
+        location: "O'Fallon, Missouri, USA"
+        summary: "Production Support and Site Reliability Engineering."
+      - title: "Lead Engineer, Site Reliability Engineering"
+        start: "2022-07"
+        end: "2024-11"
+        location: "O'Fallon, Missouri, USA"
+      - title: "Senior Engineer, Site Reliability Engineering"
+        start: "2021-04"
+        end: "2022-06"
+        location: "O'Fallon, Missouri, USA"
+  - company: "Tech Mahindra"
+    logo_text: "TM"
+    roles:
+      - title: "Technical Lead, Site Reliability Engineering"
+        start: "2018-06"
+        end: "2021-04"
+        location: "O'Fallon, Missouri, USA"
+        client: "Mastercard Worldwide"
+      - title: "Project Lead / Lead Software Developer"
+        start: "2015-11"
+        end: "2018-05"
+        location: "Merrill, Wisconsin, USA"
+        client: "Church Mutual Insurance Company"
+  - company: "Tata Consultancy Services"
+    logo_text: "TCS"
+    roles:
+      - title: "Technical Lead / Senior Developer"
+        start: "2013-02"
+        end: "2015-11"
+        location: "Dallas-Fort Worth, Texas, USA"
+        client: "CVS Health"
+        summary: "iSeries expert, also working across web technologies - Core Java, HTML5, CSS3, JavaScript and jQuery."
+      - title: "Project Lead"
+        start: "2012-07"
+        end: "2013-01"
+        location: "Chicago, Illinois, USA"
+        client: "GE Railcar Services"
+      - title: "Module Lead & Quality Manager"
+        start: "2011-07"
+        end: "2012-07"
+        location: "Noida, India"
+        client: "GE Railcar Services"
+        summary: "Module Lead for IBM iSeries enhancement and support on the GE Railcar Services account, and Quality Manager for GE GDC Noida."
+      - title: "Module Lead & VQAF"
+        start: "2009-12"
+        end: "2011-07"
+        location: "Noida, India"
+        client: "GE Railcar Services"
+        summary: "Virtual Quality Assurance Facilitator (VQAF) for the GE Rail account."
+      - title: "Developer (Assistant System Engineer)"
+        start: "2008-07"
+        end: "2009-11"
+        location: "Noida, India"
+        client: "GE Railcar Services"
+      - title: "Developer (Assistant System Engineer - Trainee)"
+        start: "2007-06"
+        end: "2008-06"
+        location: "Noida, India"
+        client: "Walgreens, GE Railcar Services"
+        summary: "Initial Learning Program (June-July 2007), then client work for Walgreens (Aug-Dec 2007) and GE Railcar Services (Jan-June 2008)."
+
+education:
+  - school: "University of Central Missouri"
+    degree: "Master of Science (MS), Data Science and Artificial Intelligence"
+    start: "2024"
+    end: "2026"
+    location: "Warrensburg, Missouri, USA"
+  - school: "Centre for Development of Advanced Computing (C-DAC), Noida"
+    degree: "Post Graduate Diploma, Information Security and Application Development"
+    start: "2006"
+    end: "2007"
+    location: "Noida, India"
+  - school: "Dr. A.P.J. Abdul Kalam Technical University"
+    degree: "Bachelor of Technology (B.Tech.), Electronics Instrumentation and Control"
+    start: "2002"
+    end: "2006"
+    location: "Uttar Pradesh, India"
+
+projects:
+  - title: "LSTM vs. Transformer for SMS Spam Detection"
+    featured: true
+    year: "2026"
+    summary: >-
+      Built and compared an LSTM and a from-scratch Transformer encoder (sinusoidal positional
+      encoding, 2-head self-attention, masked pooling) on the SMS Spam Collection, with
+      de-duplication to prevent train/test leakage, a class-weighting experiment and a
+      3-seed robustness check.
+    metrics:
+      - { value: "97.9%", label: "Transformer accuracy" }
+      - { value: "0.918", label: "Spam F1" }
+      - { value: "8 vs 14", label: "False alarms vs LSTM" }
+    tags: ["TensorFlow", "Transformers", "LSTM", "NLP", "Attention"]
+    link: "https://github.com/shaileshdwivedi0603/UCM-NN/tree/main/Project-LSTM-Transformer"
+  - title: "CNNs for Images, RNNs for Text"
+    featured: true
+    year: "2026"
+    summary: >-
+      Trained a CNN on Fashion-MNIST and cut overfitting with a controlled dropout experiment,
+      then compared SimpleRNN, LSTM and GRU on IMDB sentiment - with learning-curve diagnosis,
+      confusion matrices and feature-map visualisation.
+    metrics:
+      - { value: "91.9%", label: "CNN test accuracy" }
+      - { value: "6.1 -> 0", label: "Overfitting gap (pts)" }
+      - { value: "86.3%", label: "Best RNN (LSTM)" }
+    tags: ["CNN", "RNN", "LSTM", "GRU", "Keras"]
+    link: "https://github.com/shaileshdwivedi0603/UCM-NN/tree/main/Project-CNN-RNN"
+  - title: "Transfer Learning: Freeze vs. Fine-Tune"
+    featured: true
+    year: "2026"
+    summary: >-
+      Adapted an ImageNet-pretrained MobileNetV2 to classify flowers, comparing a frozen
+      feature extractor against fine-tuning the last convolutional block - measuring
+      trainable parameters, training time and accuracy.
+    metrics:
+      - { value: "90.6%", label: "Fine-tuned accuracy" }
+      - { value: "+10.8 pts", label: "vs frozen model" }
+    tags: ["Transfer Learning", "MobileNetV2", "Computer Vision"]
+    link: "https://github.com/shaileshdwivedi0603/UCM-NN/tree/main/Home-Assignment-3"
+  - title: "This Website"
+    featured: false
+    year: "2026"
+    summary: >-
+      A Python static-site generator (Jinja2 + one YAML content file) with fingerprinted
+      assets, SEO structured data and a print-ready resume, deployed on AWS S3 + CloudFront
+      with a serverless Python contact form - all defined as infrastructure-as-code.
+    tags: ["Python", "Jinja2", "AWS", "CloudFormation", "Lambda"]
+    link: ""
+  - title: "Deep Learning Coursework Portfolio"
+    featured: false
+    year: "2026"
+    summary: >-
+      Five assignments covering tensors and optimisers, LSTM text generation, convolution
+      from scratch, CNN architectures (AlexNet, ResNet), attention and Transformers - each
+      with documented code and results.
+    tags: ["Python", "NumPy", "TensorFlow", "NLP"]
+    link: "https://github.com/shaileshdwivedi0603/UCM-NN"
+
+certifications:
+  # Dates come from the public LinkedIn profile; the export PDF lists some without dates.
+  - { name: "Programming for Everybody (Getting Started with Python)", issuer: "University of Michigan", date: "2024-01" }
+  - { name: "Understanding and Prioritizing Data Privacy", issuer: "LinkedIn Learning", date: "2020-01" }
+  - { name: "Big Data Foundations - Level 1", issuer: "IBM", date: "2017-12" }
+  - { name: "Lean Six Sigma Black Belt", issuer: "Simplilearn", date: "2016-01", highlight: true }
+  - { name: "PMP 35-Hour Training", issuer: "Tata Consultancy Services", date: "2015-12" }
+  - { name: "Healthcare Management: An Introduction (AHM250)", issuer: "AHIP", date: "2015-04" }
+  - { name: "Certificate in Advanced MS Excel", issuer: "Manipal ProLearn", date: "2014-09" }
+  - { name: "RPG IV", issuer: "Brainbench", date: "2012-03" }
+  - { name: "Certified Software Estimator", issuer: "Tata Consultancy Services", date: "2012-01" }
+  - { name: "Six Sigma Green Belt", issuer: "Tata Consultancy Services", date: "2009-09" }
+  - { name: "CompTIA Linux+", issuer: "CompTIA", highlight: true }
+  - { name: "Artificial Intelligence - 101", issuer: "" }
+  - { name: "200-Hour Yoga Teacher Training", issuer: "" }
+
+awards:
+  - { name: "Pat on the Back", issuer: "Tech Mahindra", dates: ["2019-10", "2017-01", "2016-04"] }
+  - { name: "The Cynosure", issuer: "Tata Consultancy Services", dates: ["2012-04"] }
+  - { name: "On the Spot", issuer: "Tata Consultancy Services", dates: ["2012-01"], note: "Also received multiple times from 2008 to 2011" }
+
+languages:
+  - { name: "English", level: "Full professional proficiency" }
+  - { name: "Hindi", level: "Native or bilingual" }
+  - { name: "Sanskrit", level: "Elementary" }
+
+# Optional - add short quotes from colleagues (with their permission). Hidden while empty.
+testimonials: []

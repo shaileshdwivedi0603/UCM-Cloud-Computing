@@ -1,0 +1,41 @@
+# Runs on every push and pull request: tests and a full site build with link
+# checking. It does NOT deploy anything.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Build site and check links
+        run: python -m portfolio check
+
+      # Offline syntax check of the AWS template (never contacts AWS). Enable once the
+      # template has been reviewed:
+      # - name: Lint CloudFormation template
+      #   run: cfn-lint infra/template.yaml
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          retention-days: 7

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set meta_description = "Resume of " ~ person.name ~ ", " ~ person.headline ~ " at " ~ career.current_company ~ "." %}
+{% block content %}
+{# The same content as the rest of the site, laid out as a printable resume.
+   "Print / Save as PDF" uses the browser's print dialog; print.css-style rules in
+   main.css hide the site chrome and fit this to A4/Letter pages. #}
+<div class="container resume-toolbar no-print">
+  <p class="muted">Always up to date - generated from the same data as this website.</p>
+  <button type="button" class="btn btn-primary" data-print>{{ icon("printer") }} Print / Save as PDF</button>
+</div>
+
+<article class="resume container" aria-label="Resume">
+  <header class="resume-head">
+    <div>
+      <h1>{{ person.name }}</h1>
+      <p class="resume-title">{{ person.headline }} &middot; {{ career.current_company }}</p>
+    </div>
+    <ul class="resume-contact">
+      <li>{{ icon("pin") }} {{ person.location }}</li>
+      {% if person.get("show_email") and person.get("email") %}<li>{{ icon("mail") }} {{ person.email }}</li>{% endif %}
+      {% if person.links.get("linkedin") %}<li>{{ icon("linkedin") }} {{ person.links.linkedin | replace("https://www.", "") }}</li>{% endif %}
+      {% if person.links.get("github") %}<li>{{ icon("github") }} {{ person.links.github | replace("https://", "") }}</li>{% endif %}
+      <li>{{ icon("globe") }} {{ site.url | replace("https://", "") }}</li>
+    </ul>
+  </header>
+
+  <section class="resume-section">
+    <h2>Summary</h2>
+    <p>{{ person.about[0] }}</p>
+  </section>
+
+  <section class="resume-section">
+    <h2>Core skills</h2>
+    <dl class="resume-skills">
+      {% for cap in capabilities %}<div><dt>{{ cap.title }}</dt><dd>{{ cap["items"] | join(" · ") }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="resume-section">
+    <h2>Experience</h2>
+    {% for company in experience %}
+    <div class="resume-company">
+      <h3>{{ company.company }} <span class="muted">{{ company.span_label }}</span></h3>
+      {% for role in company.roles %}
+      <div class="resume-role">
+        <p><strong>{{ role.title }}</strong>{% if role.get("client") %} &middot; Client: {{ role.client }}{% endif %}</p>
+        <p class="muted">{{ role.start_label }} - {{ role.end_label }}{% if role.get("location") %} &middot; {{ role.location }}{% endif %}</p>
+        {% if role.get("summary") %}<p>{{ role.summary }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="resume-section">
+    <h2>Education</h2>
+    {% for edu in education %}
+    <p><strong>{{ edu.degree }}</strong> - {{ edu.school }} <span class="muted">({{ edu.years_label }})</span></p>
+    {% endfor %}
+  </section>
+
+  <section class="resume-section resume-two-col">
+    <div>
+      <h2>Certifications</h2>
+      <ul>{% for cert in certifications %}<li>{{ cert.name }}{% if cert.get("issuer") %} - {{ cert.issuer }}{% endif %}{% if cert.date_label %} ({{ cert.date_label }}){% endif %}</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h2>Selected projects</h2>
+      <ul>{% for p in featured_projects %}<li><strong>{{ p.title }}</strong>{% if p.get("metrics") %} - {{ p.metrics[0].label }}: {{ p.metrics[0].value }}{% endif %}</li>{% endfor %}</ul>
+      <h2>Awards</h2>
+      <ul>{% for a in awards %}<li>{{ a.name }} - {{ a.issuer }}{% if a.times > 1 %} (&times;{{ a.times }}){% endif %}</li>{% endfor %}</ul>
+      <h2>Languages</h2>
+      <p>{% for lang in languages %}{{ lang.name }} ({{ lang.level | lower }}){% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+    </div>
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set meta_description = "Page not found." %}
+{% block content %}
+<section class="page-hero container not-found">
+  <p class="kicker">Incident report</p>
+  <h1>404 - this page is having an unplanned outage</h1>
+  <div class="terminal not-found-log" role="img" aria-label="The page you requested could not be found">
+    <pre class="terminal-body" aria-hidden="true"><span class="t-err">ERROR</span> <span class="t-out">route not found: the page you asked for doesn't exist</span>
+<span class="t-prompt">impact</span>   <span class="t-out">one curious visitor (you)</span>
+<span class="t-prompt">mitigation</span> <span class="t-out">use the links below</span>
+<span class="t-ok">status</span>   <span class="t-out">every other page: all systems operational</span></pre>
+  </div>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="/">Back to home {{ icon("arrow") }}</a>
+    <a class="btn btn-ghost" href="/projects/">Projects</a>
+    <a class="btn btn-ghost" href="/contact/">Report it</a>
+  </div>
+</section>
+{% endblock %}

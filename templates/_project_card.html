@@ -1,0 +1,18 @@
+{% from "_icons.html" import icon %}
+{# One project card. Expects `p` (a project from profile.yaml) in scope. #}
+<article class="card project reveal" data-tags="{{ p.get('tags', []) | join('|') }}">
+  <div class="project-top">
+    <p class="muted small">{{ p.get("year", "") }}</p>
+    {% if p.get("link") %}<a class="icon-link" href="{{ p.link }}" target="_blank" rel="noopener" aria-label="View code for {{ p.title }}">{{ icon("github") }}</a>{% endif %}
+  </div>
+  <h3>{% if p.get("link") %}<a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
+  <p class="muted">{{ p.summary }}</p>
+  {% if p.get("metrics") %}
+  <dl class="metrics">
+    {% for m in p.metrics %}<div><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd></div>{% endfor %}
+  </dl>
+  {% endif %}
+  <ul class="tag-list small-tags">
+    {% for t in p.get("tags", []) %}<li class="tag">{{ t }}</li>{% endfor %}
+  </ul>
+</article>

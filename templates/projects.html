@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set meta_description = "Projects by " ~ person.name ~ ": deep learning with CNNs, RNNs, LSTMs and Transformers, transfer learning, and a Python + AWS website." %}
+{% block content %}
+<section class="page-hero container">
+  <p class="kicker">Projects</p>
+  <h1>Things I've built</h1>
+  <p class="lede">Deep-learning work from my MS in Data Science &amp; AI, plus the engineering behind this site. Every project links to its code and documented results.</p>
+</section>
+
+<section class="section container" aria-label="All projects">
+  {# Filter chips: built from every tag used, and wired up in main.js #}
+  {% set all_tags = [] %}
+  {% for p in projects %}{% for t in p.get("tags", []) %}{% if t not in all_tags %}{% set _ = all_tags.append(t) %}{% endif %}{% endfor %}{% endfor %}
+  <div class="filter-bar" role="group" aria-label="Filter projects by technology" data-filter-bar>
+    <button type="button" class="chip is-active" data-filter="*" aria-pressed="true">All</button>
+    {% for t in all_tags | sort %}<button type="button" class="chip" data-filter="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}
+  </div>
+  <p class="muted small filter-status" aria-live="polite" data-filter-status>Showing all {{ projects | length }} projects</p>
+  <div class="project-grid">
+    {% for p in projects %}{% include "_project_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% from "_icons.html" import icon %}
+{% set page_title = (page_label ~ " | " ~ site.title) if page_url != "/" else (person.name ~ " | " ~ person.headline) %}
+{# Pages can set `meta_description` before extending this layout #}
+{% set page_description = meta_description if meta_description is defined else site.description %}
+<!doctype html>
+<html lang="en" class="no-js" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_description }}">
+  <meta name="author" content="{{ person.name }}">
+  <link rel="canonical" href="{{ absolute(page_url) }}">
+  {% if page_url == "/404.html" %}<meta name="robots" content="noindex">{% endif %}
+
+  {# Social media previews (LinkedIn, X, Slack, iMessage...) #}
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta property="og:url" content="{{ absolute(page_url) }}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:locale" content="{{ site.locale }}">
+  <meta property="og:image" content="{{ absolute(asset('img/og-card.png')) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+  {# Runs before first paint so the saved theme applies with no flash #}
+  <script src="{{ asset('js/theme.js') }}"></script>
+  <script src="{{ asset('js/main.js') }}" defer></script>
+  <script type="application/ld+json">{{ person_schema | tojson_safe | safe }}</script>
+</head>
+<body class="page-{{ page_label | lower | replace(' ', '-') }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="/" aria-label="{{ person.name }}, home">
+        <span class="brand-mark">{{ person.initials }}</span>
+        <span class="brand-name">{{ person.name }}</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        {% for item in nav %}
+        <li><a href="{{ item.url }}"{% if item.url == page_url %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn palette-trigger" type="button" data-palette-open aria-label="Open command menu" title="Command menu (Ctrl+K)">
+          {{ icon("search") }}<kbd class="kbd-hint">Ctrl K</kbd>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch colour theme" title="Switch theme">
+          <span class="theme-icon-dark">{{ icon("moon") }}</span><span class="theme-icon-light">{{ icon("sun") }}</span>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-controls="nav-links" aria-expanded="false" aria-label="Open menu">
+          {{ icon("menu") }}
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-name">{{ person.name }}</p>
+        <p class="muted">{{ person.headline }} &middot; {{ person.location }}</p>
+      </div>
+      <ul class="footer-links" aria-label="Elsewhere">
+        {% if person.links.get("linkedin") %}<li><a href="{{ person.links.linkedin }}" rel="me noopener" target="_blank">{{ icon("linkedin") }} LinkedIn</a></li>{% endif %}
+        {% if person.links.get("github") %}<li><a href="{{ person.links.github }}" rel="me noopener" target="_blank">{{ icon("github") }} GitHub</a></li>{% endif %}
+        <li><a href="/contact/">{{ icon("mail") }} Contact</a></li>
+      </ul>
+      <div class="footer-meta">
+        <p class="status-line"><span class="status-dot" aria-hidden="true"></span> All systems operational</p>
+        <p class="muted small">&copy; {{ build_year }} {{ person.name }} &middot; Built with Python &middot; Updated {{ build_time }}</p>
+      </div>
+    </div>
+  </footer>
+
+  {# Command palette: Ctrl/Cmd+K, or the search button. Its entries come from this JSON. #}
+  {% set palette = [] %}
+  {% for item in nav %}{% set _ = palette.append({"label": item.label, "hint": "Page", "url": item.url}) %}{% endfor %}
+  {% set _ = palette.append({"label": "About", "hint": "Home section", "url": "/#about"}) %}
+  {% set _ = palette.append({"label": "Experience timeline", "hint": "Home section", "url": "/#experience"}) %}
+  {% set _ = palette.append({"label": "Capabilities", "hint": "Home section", "url": "/#capabilities"}) %}
+  {% for p in projects %}{% if p.get("link") %}{% set _ = palette.append({"label": p.title, "hint": "Project", "url": p.link}) %}{% endif %}{% endfor %}
+  {% if person.links.get("linkedin") %}{% set _ = palette.append({"label": "LinkedIn profile", "hint": "External", "url": person.links.linkedin}) %}{% endif %}
+  {% if person.links.get("github") %}{% set _ = palette.append({"label": "GitHub", "hint": "External", "url": person.links.github}) %}{% endif %}
+  {% set _ = palette.append({"label": "Toggle dark / light theme", "hint": "Action", "action": "theme"}) %}
+  {% set _ = palette.append({"label": "Print resume / save as PDF", "hint": "Action", "url": "/resume/#print"}) %}
+  <script type="application/json" id="palette-data">{{ palette | tojson_safe | safe }}</script>
+  <dialog class="palette" id="palette" aria-label="Command menu">
+    <div class="palette-box">
+      <div class="palette-search">
+        {{ icon("search") }}
+        <input type="text" id="palette-input" placeholder="Jump to a page, section or project..." autocomplete="off"
+               role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
+      <p class="palette-foot muted small"><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open</p>
+    </div>
+  </dialog>
+</body>
+</html>
