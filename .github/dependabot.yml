@@ -1,0 +1,14 @@
+# Dependabot checks the project's dependencies once a month and opens a pull request
+# when an update (or security fix) is available. Nothing merges without your approval.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
