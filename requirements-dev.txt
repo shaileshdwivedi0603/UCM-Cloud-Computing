@@ -1,6 +1,6 @@
 # Everything for development: tests, AWS tooling and the social-card generator
 -r requirements.txt
-pytest>=8
+pytest>=9.2.0
 boto3>=1.34
 cfn-lint>=1.0
 pillow>=10
