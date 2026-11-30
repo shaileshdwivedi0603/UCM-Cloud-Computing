@@ -11,6 +11,9 @@ dist/
 infra/params.yaml
 *.zip
 
+# Office lock/temp files (created while a .docx/.pptx is open)
+~$*
+
 # Editors / OS
 .vscode/
 .idea/

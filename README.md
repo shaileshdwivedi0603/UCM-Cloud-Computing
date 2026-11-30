@@ -13,6 +13,8 @@ My personal portfolio website, built as a cloud-native project:
 |---|---|
 | [High-Level Design](docs/HLD.md) | Goals, requirements, architecture, design decisions, security, cost, risks, roadmap |
 | [Low-Level Design](docs/LLD.md) | Content schema, module APIs, build pipeline, front-end details, contact API contract, AWS resources, caching, testing |
+| [System Design Document (Word)](docs/System_Design_Document.docx) | HLD and LLD combined into one formatted document with diagrams and a table of contents |
+| [Project demo deck](presentation/Portfolio_Website_Project_Demo.pptx) · [Speaker script](presentation/Demo_Script.docx) | 19-slide presentation with speaker notes, and the full spoken script |
 
 ---
 

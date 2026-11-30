@@ -20,7 +20,7 @@ A fast, secure and low-maintenance personal website that presents my career (19+
 - **Python-based:** the site generator, tests, tooling and the serverless backend are all Python.
 - **Fast:** pre-rendered static pages served from a global CDN, with under 100 KB of CSS and JS and no frameworks.
 - **Secure by default:** no servers to patch, a private storage bucket, HTTPS only, and a strict Content-Security-Policy.
-- **Very low running cost:** about $1 a month plus the domain.
+- **Very low running cost:** under $1 a month (about $0.55) plus the domain.
 - **Deployable to AWS** with infrastructure-as-code, so the environment can be reproduced from the repository.
 - **Accessible and searchable:** semantic HTML, keyboard navigation, reduced-motion support and structured data.
 
@@ -54,7 +54,7 @@ A fast, secure and low-maintenance personal website that presents my career (19+
 | Accessibility | WCAG 2.1 AA practices: skip link, focus styles, ARIA labelling, reduced motion, contrast |
 | SEO | Canonical URLs, Open Graph cards, schema.org `Person` data, sitemap.xml, robots.txt |
 | Maintainability | Automated tests, a link checker and CI on every push |
-| Cost | About $1 a month plus the domain (see §9) |
+| Cost | Under $1 a month (about $0.55) plus the domain (see §9) |
 
 ## 4. Architecture overview
 
