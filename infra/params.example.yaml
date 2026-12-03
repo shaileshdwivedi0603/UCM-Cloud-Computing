@@ -1,0 +1,22 @@
+# Deployment settings. Copy this file to infra/params.yaml (which git ignores) and fill it in:
+#     copy infra\params.example.yaml infra\params.yaml
+# Then:  python tools/deploy.py --dry-run   and   python tools/deploy.py
+
+# Name of the CloudFormation stack (letters, digits, hyphens)
+stack_name: portfolio-website
+
+# AWS CLI profile to use (the name you chose in `aws configure sso`)
+aws_profile: portfolio
+
+# Contact form: where messages are delivered, and the SES-verified sender.
+# Both can be the same address; it must be verified in SES (us-east-1).
+contact_to_email: you@example.com
+contact_from_email: you@example.com
+
+# --- Custom domain (optional) -------------------------------------------------
+# Leave domain_name empty to go live on the free https://xxxx.cloudfront.net address.
+# Add these once your domain and certificate are ready, then deploy again.
+domain_name: ""            # e.g. shaileshdwivedi.com (no https://, no www)
+include_www: true          # also serve www.<domain> (redirects to the apex)
+certificate_arn: ""        # arn:aws:acm:us-east-1:123456789012:certificate/... (must be us-east-1)
+hosted_zone_id: ""         # Route 53 hosted zone ID (Z...), or empty to create DNS records yourself

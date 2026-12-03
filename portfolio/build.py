@@ -108,11 +108,18 @@ def _person_schema(data: dict) -> dict:
 
 
 def build(out_dir: Path = DIST_DIR, content_file: Path = CONTENT_FILE, strict: bool = False,
-          contact_endpoint: str | None = None, today: date | None = None) -> dict:
-    """Build the whole site. Returns a summary dict (pages, assets, warnings)."""
+          contact_endpoint: str | None = None, site_url: str | None = None,
+          today: date | None = None) -> dict:
+    """Build the whole site. Returns a summary dict (pages, assets, warnings).
+
+    The deploy script passes contact_endpoint (the Lambda URL) and site_url (the live
+    address, e.g. the CloudFront domain before a custom domain is set up).
+    """
     data = content_mod.load(content_file, today=today)
-    if contact_endpoint is not None:  # the deploy script passes the real Lambda URL here
+    if contact_endpoint is not None:
         data["site"]["contact_endpoint"] = contact_endpoint
+    if site_url is not None:
+        data["site"]["url"] = site_url.rstrip("/")
 
     # Things that are fine while developing but must be fixed before going live
     warnings = [f"'TODO' still present in {loc}" for loc in content_mod.find_todos(data)]

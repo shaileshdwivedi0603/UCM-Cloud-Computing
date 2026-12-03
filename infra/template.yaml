@@ -7,8 +7,11 @@ Description: >-
 Parameters:
   DomainName:
     Type: String
-    Description: Your apex domain, e.g. shaileshdwivedi.dev (no https://, no www)
-    AllowedPattern: "^[a-z0-9.-]+\\.[a-z]{2,}$"
+    Default: ""
+    Description: >-
+      Your apex domain, e.g. shaileshdwivedi.com (no https://, no www). Leave empty to
+      serve the site on the free CloudFront address (*.cloudfront.net) instead.
+    AllowedPattern: "^$|^[a-z0-9.-]+\\.[a-z]{2,}$"
   IncludeWww:
     Type: String
     AllowedValues: ["true", "false"]
@@ -16,8 +19,9 @@ Parameters:
     Description: Also serve www.<domain> (redirected to the apex domain). The certificate must cover it.
   CertificateArn:
     Type: String
-    Description: ARN of an ACM certificate in us-east-1 covering the domain (and www if used)
-    AllowedPattern: "^arn:aws:acm:us-east-1:[0-9]{12}:certificate/.+$"
+    Default: ""
+    Description: ARN of an ACM certificate in us-east-1 covering the domain (and www if used). Required with DomainName.
+    AllowedPattern: "^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/.+$"
   HostedZoneId:
     Type: String
     Default: ""
@@ -29,9 +33,17 @@ Parameters:
     Type: String
     Description: SES-verified sender address (can be the same as ContactToEmail)
 
+Rules:
+  CertificateRequiredWithDomain:
+    RuleCondition: !Not [!Equals [!Ref DomainName, ""]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, ""]]
+        AssertDescription: CertificateArn is required when DomainName is set
+
 Conditions:
-  WithWww: !Equals [!Ref IncludeWww, "true"]
-  WithDns: !Not [!Equals [!Ref HostedZoneId, ""]]
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+  WithWww: !And [!Condition HasDomain, !Equals [!Ref IncludeWww, "true"]]
+  WithDns: !And [!Condition HasDomain, !Not [!Equals [!Ref HostedZoneId, ""]]]
   WithWwwDns: !And [!Condition WithWww, !Condition WithDns]
 
 Resources:
@@ -149,19 +161,31 @@ Resources:
   # ------------------------------------------------------------------ CDN
   Distribution:
     Type: AWS::CloudFront::Distribution
+    Metadata:
+      cfn-lint:
+        config:
+          # W1030 checks CertificateArn against its empty default, but the ARN is only used
+          # when HasDomain is true, and the CertificateRequiredWithDomain rule enforces it then.
+          ignore_checks: [W1030]
     Properties:
       DistributionConfig:
         Enabled: true
-        Comment: !Sub "Website for ${DomainName}"
-        Aliases: !If [WithWww, [!Ref DomainName, !Sub "www.${DomainName}"], [!Ref DomainName]]
+        Comment: !If [HasDomain, !Sub "Website for ${DomainName}", !Sub "Website (${AWS::StackName})"]
+        Aliases: !If
+          - HasDomain
+          - !If [WithWww, [!Ref DomainName, !Sub "www.${DomainName}"], [!Ref DomainName]]
+          - !Ref AWS::NoValue
         DefaultRootObject: index.html
         HttpVersion: http2and3
         IPV6Enabled: true
         PriceClass: PriceClass_100   # North America + Europe edges: cheapest
-        ViewerCertificate:
-          AcmCertificateArn: !Ref CertificateArn
-          SslSupportMethod: sni-only
-          MinimumProtocolVersion: TLSv1.2_2021
+        # Own domain: your ACM certificate. No domain yet: CloudFront's built-in *.cloudfront.net certificate.
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
         Origins:
           - Id: site-bucket
             DomainName: !GetAtt SiteBucket.RegionalDomainName
@@ -272,7 +296,11 @@ Resources:
       TargetFunctionArn: !GetAtt ContactFunction.Arn
       AuthType: NONE
       Cors:
-        AllowOrigins: !If [WithWww, [!Sub "https://${DomainName}", !Sub "https://www.${DomainName}"], [!Sub "https://${DomainName}"]]
+        # Only the website itself may call the contact form
+        AllowOrigins: !If
+          - HasDomain
+          - !If [WithWww, [!Sub "https://${DomainName}", !Sub "https://www.${DomainName}"], [!Sub "https://${DomainName}"]]
+          - [!Sub "https://${Distribution.DomainName}"]
         AllowMethods: [POST]
         AllowHeaders: [content-type]
         MaxAge: 86400
@@ -295,7 +323,7 @@ Resources:
 
 Outputs:
   SiteUrl:
-    Value: !Sub "https://${DomainName}"
+    Value: !If [HasDomain, !Sub "https://${DomainName}", !Sub "https://${Distribution.DomainName}"]
   BucketName:
     Value: !Ref SiteBucket
   DistributionId:

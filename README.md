@@ -23,10 +23,11 @@ My personal portfolio website, built as a cloud-native project:
 | Part | Status |
 |---|---|
 | Site generator, 5 pages + 404, dark/light themes, command palette, print-ready resume | ✅ Done, running locally |
-| Automated tests (36) + link checker + GitHub Actions CI | ✅ Passing |
-| Contact-form Lambda (Python) | ✅ Built and unit-tested (not yet deployed) |
-| AWS infrastructure (CloudFormation) | 📝 Written, pending review and deployment |
-| Custom domain, deploy script, first deployment | ⏳ Next steps |
+| Automated tests (59) + link checker + GitHub Actions CI | ✅ Passing |
+| Contact-form Lambda (Python) | ✅ Built and unit-tested |
+| AWS infrastructure (CloudFormation) | ✅ Validated with cfn-lint; works with or without a custom domain |
+| One-command deploy script (`tools/deploy.py`) | ✅ Built, with dry-run mode; tested against a simulated AWS |
+| First deployment, then custom domain | ⏳ Follow the [Deployment Guide](docs/Deployment_Guide.pdf) |
 
 ## Features
 
@@ -107,13 +108,19 @@ tests/                   pytest suite
 docs/                    HLD and LLD
 ```
 
-## Deployment (planned)
+## Deployment
 
-Nothing has been deployed yet. The plan, detailed in [LLD §8](docs/LLD.md#8-deployment-design-planned-not-yet-implemented):
+The step-by-step **[Deployment Guide](docs/Deployment_Guide.pdf)** ([Word version](docs/Deployment_Guide.docx)) goes from a new AWS account to a live site. In short:
 
-1. Register the domain (Route 53), request an ACM certificate in **us-east-1**, and verify the sender email in SES.
-2. Put the domain in `site.url` in `profile.yaml`.
-3. Deploy the CloudFormation stack, upload the Lambda code, run the strict build, sync to S3 and invalidate CloudFront. This will all be wrapped in one Python deploy script.
+```bash
+copy infra\params.example.yaml infra\params.yaml   # then fill in your settings (git-ignored)
+python tools/deploy.py --dry-run                    # preview; changes nothing
+python tools/deploy.py                              # deploy the stack + site
+python tools/deploy.py --skip-infra                 # later: fast content-only updates
+```
+
+- **Phase A:** with no domain configured, the site goes live on a free `https://xxxx.cloudfront.net` address.
+- **Phase B:** add `domain_name`, `certificate_arn` and `hosted_zone_id` to the settings, then run the same command. The stack updates in place.
 
 ---
 

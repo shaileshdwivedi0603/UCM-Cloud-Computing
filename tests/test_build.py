@@ -82,3 +82,13 @@ def test_contact_form_only_when_endpoint_configured(tmp_path):
 def test_strict_build_blocks_placeholder_domain(tmp_path):
     with pytest.raises(BuildError, match="example.com"):
         build(out_dir=tmp_path, strict=True, today=TODAY)
+
+
+def test_site_url_override_allows_strict_build(tmp_path):
+    # Deploying before a custom domain exists: the CloudFront address replaces the placeholder
+    url = "https://d1234abcd.cloudfront.net"
+    result = build(out_dir=tmp_path, strict=True, site_url=url + "/", today=TODAY)
+    assert result["warnings"] == []
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert f'<link rel="canonical" href="{url}/">' in home
+    assert f"Sitemap: {url}/sitemap.xml" in (tmp_path / "robots.txt").read_text(encoding="utf-8")

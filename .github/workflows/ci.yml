@@ -1,5 +1,5 @@
-# Runs on every push and pull request: tests and a full site build with link
-# checking. It does NOT deploy anything.
+# Runs on every push and pull request: tests, a full site build with link
+# checking, and the CloudFormation template check. It does NOT deploy anything.
 name: CI
 
 on:
@@ -28,10 +28,9 @@ jobs:
       - name: Build site and check links
         run: python -m portfolio check
 
-      # Offline syntax check of the AWS template (never contacts AWS). Enable once the
-      # template has been reviewed:
-      # - name: Lint CloudFormation template
-      #   run: cfn-lint infra/template.yaml
+      # Offline check of the AWS template (never contacts AWS)
+      - name: Lint CloudFormation template
+        run: cfn-lint infra/template.yaml
 
       - name: Upload built site
         uses: actions/upload-artifact@v4
