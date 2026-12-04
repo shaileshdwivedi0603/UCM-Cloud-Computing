@@ -4,7 +4,7 @@
 |---|---|
 | **Project** | Personal portfolio website for Shailesh Dwivedi |
 | **Author** | Shailesh Dhar Dwivedi |
-| **Status** | Site built and tested locally · AWS infrastructure designed, **not yet deployed** |
+| **Status** | **Live on AWS** at https://d3grzrpp7aqb1x.cloudfront.net · deployed with one command (`tools/deploy.py`) · custom domain to follow |
 | **Related** | [Low-Level Design](LLD.md) · [README](../README.md) |
 
 ---
@@ -39,7 +39,7 @@ A fast, secure and low-maintenance personal website that presents my career (19+
 | F2 | Projects page with technology filters | ✅ Built |
 | F3 | Credentials page: education, certifications, awards, languages | ✅ Built |
 | F4 | Print-ready resume generated from the same data, exportable as a 2-page PDF | ✅ Built |
-| F5 | Contact form that emails messages to the owner | ✅ Code built and tested · ⏳ needs AWS |
+| F5 | Contact form that emails messages to the owner | ✅ Live on AWS, tested end to end |
 | F6 | Command palette (Ctrl/⌘+K) for navigation | ✅ Built |
 | F7 | Dark and light themes, following the OS preference | ✅ Built |
 | F8 | Custom 404 page | ✅ Built |
@@ -91,7 +91,7 @@ flowchart LR
 | **Templates** | Jinja2 + HTML5 | Page layout and markup, with shared partials (icons, project cards) |
 | **Front end** | CSS (custom properties), plain JavaScript | Themes, responsive layout, animations, command palette, filters, contact form |
 | **Dev server** | Python `http.server` | Local preview with automatic rebuilds and production-style URLs |
-| **Quality gates** | pytest, link checker, GitHub Actions | 36 automated tests, broken-link detection, CI on every push |
+| **Quality gates** | pytest, link checker, cfn-lint, GitHub Actions | 60 automated tests, broken-link detection, template linting, CI on every push |
 | **Hosting** | Amazon S3 (private) | Stores the built site |
 | **CDN** | Amazon CloudFront | Global HTTPS delivery, caching, HTTP/2 and HTTP/3, compression |
 | **Edge logic** | CloudFront Functions (JS) | Pretty URLs, www → apex redirect |
@@ -132,7 +132,7 @@ sequenceDiagram
 ```
 
 ### 6.3 Publishing an update
-Edit `profile.yaml` → `python -m portfolio check` (build + link check) → commit → CI runs the tests → deploy: sync `dist/` to S3, then invalidate the CloudFront cache.
+Edit `profile.yaml` → `python -m portfolio check` (build + link check) → commit → CI runs the tests → `python tools/deploy.py --skip-infra`: build with the live URLs, sync only changed files to S3, then invalidate the CloudFront cache.
 
 ## 7. Key design decisions
 
@@ -176,7 +176,7 @@ Edit `profile.yaml` → `python -m portfolio check` (build + link check) → com
 | SES | A handful of emails ($0.10 per 1,000) | Under $0.01 |
 | Route 53 | 1 hosted zone | $0.50 |
 | ACM certificate | Public certificate | Free |
-| **Total** | | **About $0.55 a month**, plus the domain (about $13–15 a year for .com/.dev) |
+| **Total** | | **About $0.55 a month**, plus the domain (about $13–15 a year for .com/.dev). Without a custom domain (the current `*.cloudfront.net` setup) there's no Route 53 charge: about $0.05 a month |
 
 *Estimates are based on published AWS pricing. Check current prices before deploying.*
 
@@ -193,14 +193,15 @@ Edit `profile.yaml` → `python -m portfolio check` (build + link check) → com
 |---|---|
 | Contact-form spam | Honeypot, validation, CORS. Next step: CAPTCHA or AWS WAF rate-limiting if spam appears |
 | Lambda URL abuse running up cost | Lambda free tier covers 1M requests. Add AWS WAF or reserved concurrency if needed |
-| SES sandbox limits | The sandbox allows sending to verified addresses, which covers the owner's inbox. Request production access only if needed |
+| SES sandbox limits | The sandbox only sends to verified addresses, so both the sender and the owner's inbox are verified (the deploy script warns if either isn't). Visitors are only the Reply-To, which needs no verification. Request production access only if needed |
+| New AWS account restrictions | New accounts may need AWS Support to enable CloudFront. The deploy script reports the exact reason, and a failed first attempt cleans itself up |
 | Certificate in the wrong region | The template requires an ARN in `us-east-1` (validated by parameter pattern) |
 | Content mistakes (e.g. bad dates) | Schema validation and tests (date formats, end-before-start, required fields) |
 | Domain expiry | Auto-renew at the registrar |
 
 ## 12. Roadmap
 
-1. **Now:** register the domain, request the ACM certificate, verify the SES sender.
-2. **Next:** finish the Python deploy script (boto3), then the first deployment.
+1. **Done:** Python deploy script (boto3) and the first deployment. The site is live at https://d3grzrpp7aqb1x.cloudfront.net.
+2. **Next:** register the domain and request the ACM certificate, then redeploy to move the site onto it (Phase B in the [Deployment Guide](Deployment_Guide.pdf)).
 3. **Then:** CI/CD deployment from GitHub Actions via OIDC (no stored AWS keys), with a CloudWatch alarm and uptime monitoring.
 4. **Later:** a blog or writing section (Markdown), privacy-friendly analytics, and an optional AI "ask about my career" assistant.

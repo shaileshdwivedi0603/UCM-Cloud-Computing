@@ -232,8 +232,8 @@ def update_lambda(lam, function_name: str, dry_run: bool) -> None:
     lam.get_waiter("function_updated_v2").wait(FunctionName=function_name)
 
 
-def check_ses_sender(ses, email: str) -> bool:
-    # The sender is usable if the address itself or its domain is verified in SES
+def ses_verified(ses, email: str) -> bool:
+    # An address is usable if the address itself or its domain is verified in SES
     identities = [email, email.split("@", 1)[-1]]
     attrs = ses.get_identity_verification_attributes(Identities=identities)["VerificationAttributes"]
     return any(attrs.get(i, {}).get("VerificationStatus") == "Success" for i in identities)
@@ -275,10 +275,16 @@ def run(cfg: Config, session, dry_run: bool = False, skip_infra: bool = False,
     identity = sts.get_caller_identity()
     print(f"[aws] account {identity['Account']} as {identity['Arn']} (region {REGION})")
 
-    if not check_ses_sender(session.client("ses"), cfg.contact_from_email):
+    ses = session.client("ses")
+    if not ses_verified(ses, cfg.contact_from_email):
         print(f"[ses] WARNING: {cfg.contact_from_email} is not verified in SES ({REGION}).\n"
               f"       The site will deploy, but the contact form can't send email until you click\n"
               f"       the verification link AWS emailed you.")
+    # New accounts start in the SES sandbox, which also only delivers TO verified addresses
+    if cfg.contact_to_email != cfg.contact_from_email and not ses_verified(ses, cfg.contact_to_email):
+        print(f"[ses] WARNING: {cfg.contact_to_email} (where messages are delivered) is not verified in SES.\n"
+              f"       While your account is in the SES sandbox, messages to it are rejected.\n"
+              f"       Verify it in the SES console (Identities > Create identity > Email address).")
 
     if not dry_run and not assume_yes:
         if not sys.stdin.isatty():

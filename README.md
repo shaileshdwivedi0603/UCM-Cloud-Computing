@@ -5,16 +5,19 @@
 **Shailesh Dhar Dwivedi** · Lead Site Reliability Engineer, Mastercard · MS Data Science & AI, University of Central Missouri
 [LinkedIn](https://www.linkedin.com/in/shailesh-dwivedi-22a24618) · [GitHub](https://github.com/shaileshdwivedi0603)
 
+**Live site: https://d3grzrpp7aqb1x.cloudfront.net**
+
 My personal portfolio website, built as a cloud-native project:
 - A **Python static-site generator** turns one YAML file into a fast, accessible, SEO-ready website.
-- It's designed to be served from **AWS**: S3 + CloudFront, with a serverless **Python Lambda** contact form, all defined as **infrastructure-as-code**.
+- It's served from **AWS**: S3 + CloudFront, with a serverless **Python Lambda** contact form, all defined as **infrastructure-as-code**.
 
 | Document | What's inside |
 |---|---|
 | [High-Level Design](docs/HLD.md) | Goals, requirements, architecture, design decisions, security, cost, risks, roadmap |
 | [Low-Level Design](docs/LLD.md) | Content schema, module APIs, build pipeline, front-end details, contact API contract, AWS resources, caching, testing |
 | [System Design Document (Word)](docs/System_Design_Document.docx) | HLD and LLD combined into one formatted document with diagrams and a table of contents |
-| [Project demo deck](presentation/Portfolio_Website_Project_Demo.pptx) · [Speaker script](presentation/Demo_Script.docx) | 19-slide presentation with speaker notes, and the full spoken script |
+| [Deployment Guide (PDF)](docs/Deployment_Guide.pdf) · [Word](docs/Deployment_Guide.docx) | Step-by-step guide from a new AWS account to the live site, with troubleshooting |
+| [Project demo deck](presentation/Portfolio_Website_Project_Demo.pptx) · [Speaker script](presentation/Demo_Script.docx) | 20-slide presentation with speaker notes, and the full spoken script |
 
 ---
 
@@ -22,12 +25,13 @@ My personal portfolio website, built as a cloud-native project:
 
 | Part | Status |
 |---|---|
-| Site generator, 5 pages + 404, dark/light themes, command palette, print-ready resume | ✅ Done, running locally |
-| Automated tests (59) + link checker + GitHub Actions CI | ✅ Passing |
-| Contact-form Lambda (Python) | ✅ Built and unit-tested |
-| AWS infrastructure (CloudFormation) | ✅ Validated with cfn-lint; works with or without a custom domain |
-| One-command deploy script (`tools/deploy.py`) | ✅ Built, with dry-run mode; tested against a simulated AWS |
-| First deployment, then custom domain | ⏳ Follow the [Deployment Guide](docs/Deployment_Guide.pdf) |
+| Site generator, 5 pages + 404, dark/light themes, command palette, print-ready resume | ✅ Done |
+| Automated tests (60) + link checker + cfn-lint + GitHub Actions CI | ✅ Passing |
+| Contact-form Lambda (Python) + SES | ✅ Live, tested end to end |
+| AWS infrastructure (CloudFormation) | ✅ Deployed; works with or without a custom domain |
+| One-command deploy script (`tools/deploy.py`) | ✅ Used for the live deployment; dry-run mode; tested against a simulated AWS |
+| Live on AWS | ✅ https://d3grzrpp7aqb1x.cloudfront.net (HTTPS, security headers, contact form) |
+| Custom domain | ⏳ Next step: Part 8 of the [Deployment Guide](docs/Deployment_Guide.pdf) |
 
 ## Features
 
@@ -103,9 +107,10 @@ templates/               Jinja2 page templates
 static/                  CSS, JavaScript, images
 lambda/contact/app.py    contact-form Lambda
 infra/template.yaml      CloudFormation (S3, CloudFront, Lambda, IAM, Route 53)
-tools/                   helper scripts
+tools/deploy.py          one-command AWS deploy
+tools/                   other helper scripts
 tests/                   pytest suite
-docs/                    HLD and LLD
+docs/                    HLD, LLD, design document, Deployment Guide
 ```
 
 ## Deployment
@@ -119,7 +124,7 @@ python tools/deploy.py                              # deploy the stack + site
 python tools/deploy.py --skip-infra                 # later: fast content-only updates
 ```
 
-- **Phase A:** with no domain configured, the site goes live on a free `https://xxxx.cloudfront.net` address.
+- **Phase A (done):** with no domain configured, the site goes live on a free `https://xxxx.cloudfront.net` address. It's live at https://d3grzrpp7aqb1x.cloudfront.net.
 - **Phase B:** add `domain_name`, `certificate_arn` and `hosted_zone_id` to the settings, then run the same command. The stack updates in place.
 
 ---

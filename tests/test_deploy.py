@@ -182,8 +182,12 @@ class FakeCloudFront:
 
 
 class FakeSES:
+    def __init__(self, verified=None):
+        self.verified = verified   # None means every address is verified
+
     def get_identity_verification_attributes(self, Identities):
-        return {"VerificationAttributes": {Identities[0]: {"VerificationStatus": "Success"}}}
+        ok = self.verified is None or Identities[0] in self.verified
+        return {"VerificationAttributes": {Identities[0]: {"VerificationStatus": "Success" if ok else "Pending"}}}
 
 
 class FakeSTS:
@@ -280,6 +284,16 @@ def test_failed_create_reports_the_real_reason(tmp_path):
     session.clients["cloudformation"] = FailingCFN(session.log, False)
     with pytest.raises(deploy.DeployError, match="Distribution: Your account must be verified"):
         deploy.run(CFG, session, assume_yes=True, dist=tmp_path / "dist")
+
+
+def test_warns_when_recipient_not_verified(tmp_path, capsys):
+    cfg = deploy.Config(stack_name="site", contact_to_email="me@inbox.co", contact_from_email="a@b.co")
+    session = FakeSession(stack_exists=True)
+    session.clients["ses"] = FakeSES(verified={"a@b.co"})
+    deploy.run(cfg, session, dry_run=True, dist=tmp_path / "dist")
+    out = capsys.readouterr().out
+    assert "me@inbox.co (where messages are delivered) is not verified" in out
+    assert "a@b.co is not verified" not in out
 
 
 def test_refuses_without_confirmation_when_not_interactive(tmp_path, monkeypatch):

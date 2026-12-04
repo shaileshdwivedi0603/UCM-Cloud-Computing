@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Generator, front end, contact Lambda and tests implemented (36 tests passing) · CloudFormation template written, not yet linted or deployed · Deploy script planned |
+| **Status** | All components implemented (60 tests passing) · CloudFormation template validated with cfn-lint · **Live on AWS** at https://d3grzrpp7aqb1x.cloudfront.net via `tools/deploy.py` |
 | **Related** | [High-Level Design](HLD.md) · [README](../README.md) |
 
 ---
@@ -31,11 +31,15 @@ portfolio-site/
 │   ├── js/main.js              # all interactions (deferred)
 │   └── img/                    # favicon.svg, og-card.png
 ├── lambda/contact/app.py       # contact-form Lambda (Python 3.12)
-├── infra/template.yaml         # CloudFormation: S3, CloudFront, Lambda, IAM, Route 53
-├── tools/make_og_card.py       # generates the 1200x630 social preview image
+├── infra/
+│   ├── template.yaml           # CloudFormation: S3, CloudFront, Lambda, IAM, Route 53
+│   └── params.example.yaml     # deploy settings template (params.yaml is git-ignored)
+├── tools/
+│   ├── deploy.py               # one-command AWS deploy (boto3)
+│   └── make_og_card.py         # generates the 1200x630 social preview image
 ├── tests/                      # pytest suite
-├── docs/                       # HLD.md, LLD.md
-└── .github/workflows/ci.yml    # CI: tests + build + link check
+├── docs/                       # HLD.md, LLD.md, Word design document, Deployment Guide
+└── .github/workflows/ci.yml    # CI: tests + build + link check + cfn-lint
 ```
 
 ## 2. Content model (`content/profile.yaml`)
@@ -95,10 +99,10 @@ Dates are strings in `"YYYY-MM"` or `"YYYY"` format, and `"present"` marks a cur
 | `ContentError(ValueError)` | Raised for any invalid content, with the field path in the message |
 
 ### 3.2 `build.py`
-`build(out_dir=DIST_DIR, content_file=CONTENT_FILE, strict=False, contact_endpoint=None, today=None) -> dict`
+`build(out_dir=DIST_DIR, content_file=CONTENT_FILE, strict=False, contact_endpoint=None, site_url=None, today=None) -> dict`
 
 1. `content.load()` (validation errors stop the build).
-2. If `contact_endpoint` is given, it overrides `site.contact_endpoint` (used by the deploy step).
+2. If `contact_endpoint` or `site_url` is given, it overrides `site.contact_endpoint` / `site.url`. The deploy step passes the stack's live values, so a strict build works on the `*.cloudfront.net` address before a custom domain exists.
 3. Collect warnings: leftover `TODO`s, and the `example.com` domain. With `strict=True`, any warning raises `BuildError`.
 4. Delete and recreate `out_dir` so stale pages can't survive.
 5. `_fingerprint_assets(STATIC_DIR, out_dir/"assets")` copies static files and returns a manifest `{"css/main.css": "/assets/css/main.<sha256[:10]>.css", ...}`. Only `.css` and `.js` get hashed names, because the favicon and og image need stable URLs.
@@ -203,7 +207,9 @@ A `ThreadingHTTPServer` serves `dist/` on `127.0.0.1:<port>`, and a daemon threa
 
 Deployed as one CloudFormation stack in **us-east-1**.
 
-**Parameters:** `DomainName`, `IncludeWww` (default true), `CertificateArn` (must match `arn:aws:acm:us-east-1:...`), `HostedZoneId` (optional), `ContactToEmail`, `ContactFromEmail`.
+**Parameters:** `DomainName` (optional), `IncludeWww` (default true), `CertificateArn` (must match `arn:aws:acm:us-east-1:...`; required only with a domain, enforced by a template Rule), `HostedZoneId` (optional), `ContactToEmail`, `ContactFromEmail`.
+
+**Conditions:** `HasDomain`, `WithWww`, `WithDns`, `WithWwwDns`. Without a domain, the distribution has no aliases and uses the CloudFront default certificate, so the site is served at `https://<id>.cloudfront.net`. Adding the domain later is an in-place stack update.
 
 | Logical ID | Type | Key configuration |
 |---|---|---|
@@ -212,12 +218,12 @@ Deployed as one CloudFormation stack in **us-east-1**.
 | `SiteBucketPolicy` | S3::BucketPolicy | `s3:GetObject` for `cloudfront.amazonaws.com` only when `AWS:SourceArn` = this distribution |
 | `UrlRewriteFunction` | CloudFront::Function | `cloudfront-js-2.0`, viewer-request: www → 301 apex; `/x/` → `/x/index.html`; `/x` → 301 `/x/` |
 | `SecurityHeaders` | CloudFront::ResponseHeadersPolicy | HSTS 2y + subdomains + preload, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, CSP (below), Permissions-Policy |
-| `Distribution` | CloudFront::Distribution | Aliases (apex [+www]), TLSv1.2_2021 SNI, HTTP/2+3, IPv6, PriceClass_100, compression, Managed-CachingOptimized, 403/404 → `/404.html` (404) |
+| `Distribution` | CloudFront::Distribution | With a domain: aliases (apex [+www]) and ACM certificate, TLSv1.2_2021 SNI; without: CloudFront default certificate. HTTP/2+3, IPv6, PriceClass_100, compression, Managed-CachingOptimized, 403/404 → `/404.html` (404) |
 | `ApexRecordA/AAAA`, `WwwRecordA/AAAA` | Route53::RecordSet | Conditional on `HostedZoneId`; alias to CloudFront (`Z2FDTNDATAQYW2`) |
 | `ContactFunctionRole` | IAM::Role | `AWSLambdaBasicExecutionRole` + `ses:SendEmail` limited by `ses:FromAddress` |
 | `ContactLogGroup` | Logs::LogGroup | 30-day retention |
 | `ContactFunction` | Lambda::Function | python3.12, **arm64**, 128 MB, 10 s timeout, env `CONTACT_TO`/`CONTACT_FROM`; placeholder inline code until the deploy step uploads `app.py` |
-| `ContactFunctionUrl` | Lambda::Url | `AuthType NONE`; CORS: site origin(s), POST, `content-type`, max-age 1 day |
+| `ContactFunctionUrl` | Lambda::Url | `AuthType NONE`; CORS: site origin(s) (the CloudFront address when there's no domain), POST, `content-type`, max-age 1 day |
 | `ContactFunctionUrlPermission` / `ContactFunctionInvokePermission` | Lambda::Permission | Public `InvokeFunctionUrl`, and `InvokeFunction` with `InvokedViaFunctionUrl: true` |
 
 **Outputs:** `SiteUrl`, `BucketName`, `DistributionId`, `DistributionDomainName`, `ContactEndpoint`, `ContactFunctionName`.
@@ -240,9 +246,9 @@ upgrade-insecure-requests
 
 After each upload, the deploy step invalidates the CloudFront cache with `/*` (one invalidation path, within the free 1,000 a month).
 
-## 8. Deployment design (planned, not yet implemented)
+## 8. Deployment design
 
-A Python script (`tools/deploy.py`, using boto3) will run these steps:
+`tools/deploy.py` (boto3) deploys everything with one command: `python tools/deploy.py [--dry-run] [--skip-infra] [--yes] [--profile NAME]`. Settings come from `infra/params.yaml`. The step-by-step procedure is in the [Deployment Guide](Deployment_Guide.pdf).
 
 ```mermaid
 sequenceDiagram
@@ -255,13 +261,26 @@ sequenceDiagram
     D->>CFN: create/update stack (params from infra/params.yaml), wait
     CFN-->>D: outputs (bucket, distribution, ContactEndpoint)
     D->>L: update_function_code(zip of lambda/contact/app.py), wait
-    D->>B: build(strict=True, contact_endpoint=ContactEndpoint)
-    D->>S3: upload changed files (MD5 vs ETag) with Content-Type + Cache-Control; delete stale keys
+    D->>B: build(strict=True, site_url=SiteUrl, contact_endpoint=ContactEndpoint), then link check
+    D->>S3: upload changed files, assets before pages (MD5 vs ETag) with Content-Type + Cache-Control; delete stale keys
     D->>CF: create_invalidation("/*")
     D-->>D: print site URL
 ```
 
-**Prerequisites:** a registered domain, an ACM certificate in us-east-1 (DNS-validated), and the SES sender identity verified. `infra/params.yaml` is git-ignored. Later: GitHub Actions deployment via OIDC role assumption, so no long-lived AWS keys are stored.
+**Safety checks**
+
+| Check | Behaviour |
+|---|---|
+| Settings validation | Required fields, stack-name format, bare domain, certificate required with a domain and in us-east-1 |
+| Confirmation | Shows the AWS account and asks before changing anything; refuses without `--yes` when not run interactively |
+| SES identities | Warns if the sender, or (because of the SES sandbox) the recipient, isn't verified |
+| Failed first create | `OnFailure=DELETE` cleans up; the failure reasons are read from the deleted stack's events by stack ID |
+| Broken build | Strict build and link check must pass before anything is uploaded |
+| Dry run | `--dry-run` reports the planned stack action and file changes without making any |
+
+**Deployment phases:** Phase A goes live with no domain on `https://<id>.cloudfront.net` (done: https://d3grzrpp7aqb1x.cloudfront.net). Phase B adds `domain_name`, `certificate_arn` and `hosted_zone_id` to the settings and runs the same command.
+
+**Prerequisites:** an AWS CLI SSO profile (IAM Identity Center, no long-lived keys), and the SES sender and recipient verified. `infra/params.yaml` is git-ignored. Later: GitHub Actions deployment via OIDC role assumption, so no AWS keys are stored.
 
 ## 9. Testing strategy
 
@@ -270,8 +289,11 @@ sequenceDiagram
 | Content | `tests/test_content.py` | Date parsing and rejection, duration labels, LinkedIn-matching durations on the real profile, auto stats, required-field and end-before-start validation, TODO scan |
 | Build (end-to-end) | `tests/test_build.py` | Every page written, **zero broken links**, fingerprinted assets, valid JSON-LD, **no inline scripts/styles (CSP)**, sitemap contents, **email not published**, contact form only when an endpoint is configured, strict build blocks the placeholder domain |
 | Contact Lambda | `tests/test_contact_lambda.py` | Successful send (To/Reply-To/body), base64 bodies, honeypot, validation errors, **header-injection neutralised**, bad JSON / wrong method, SES failure → 502, missing configuration → 500 |
+| Deploy | `tests/test_deploy.py` | Cache-Control and Content-Type rules, sync planning (assets first, stale deletes), settings validation, and full deploys against a **simulated AWS**: first deploy, redeploy uploading only changes, dry run changing nothing, failed create reporting the real reason, SES recipient warning, refusal without confirmation |
 
-Run with `python -m pytest`: **36 tests**, all passing. CI also runs `python -m portfolio check`.
+Run with `python -m pytest`: **60 tests** (content 16, build 10, contact Lambda 11, deploy 23), all passing. CI also runs `python -m portfolio check` and `cfn-lint`.
+
+**Live checks after the first deployment:** all pages return 200; unknown paths show the 404 page; HTTP redirects to HTTPS; all security headers present; canonical URLs use the live address; the contact endpoint's CORS allows only the site's origin; a contact-form message delivered end to end.
 
 **Manual checks done:** headless-Edge screenshots in dark and light themes, desktop (1440px) and mobile (390px), print-to-PDF of the resume (2 pages).
 
@@ -279,7 +301,7 @@ Run with `python -m pytest`: **36 tests**, all passing. CI also runs `python -m 
 
 | Setting | Where | Purpose |
 |---|---|---|
-| `site.url` | profile.yaml | Base URL; must be your real domain before a strict build |
+| `site.url` | profile.yaml / injected at deploy | Base URL; the deploy step uses the stack's live `SiteUrl` |
 | `site.contact_endpoint` | profile.yaml / injected at deploy | Enables the contact form |
 | `CONTACT_TO`, `CONTACT_FROM` | Lambda environment (from stack parameters) | Email routing |
 | `infra/params.yaml` | local, git-ignored | Stack parameters for deployment |
